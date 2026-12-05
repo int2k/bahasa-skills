@@ -66,6 +66,15 @@ class LaranganKeras(unittest.TestCase):
     def test_superlatif_hanya_tinjau(self):
         self.assertIn("L9", kode("Sabun terlaris di kategori ini.", tingkat="TINJAU"))
         self.assertNotIn("L9", kode("Sabun terlaris di kategori ini.", tingkat="KERAS"))
+        for iklan in ("Satu-satunya aplikasi kasir yang kamu butuhkan.", "Hasil dijamin puas.",
+                      "Krim ini dijamin 100% ampuh.", "Dijamin putih dalam 7 hari.",
+                      "Satu-satunya kopi lokal di Indonesia yang begini."):
+            self.assertIn("superlatif butuh bukti", nama(iklan), iklan)
+        # kalimat teknis dari ulasan PR 76 duakilonet-web
+        for teknis in ("Satu-satunya tandanya adalah warning di log.", "Yang dijamin adalah bentuknya.",
+                       "Ini satu-satunya perintah yang dijalankan.", "Simpanan dijamin oleh LPS.",
+                       "Hasil yang dijamin hanya format JSON."):
+            self.assertNotIn("superlatif butuh bukti", nama(teknis), teknis)
 
 
 class Format(unittest.TestCase):
@@ -119,14 +128,15 @@ class EjaanDanTataBahasa(unittest.TestCase):
     def test_kata_baku(self):
         for salah in ("silahkan", "resiko", "mempraktekkan", "menganalisa", "beresiko", "merubah",
                       "mempengaruhi", "memerhatikan", "terpercaya", "dimana", "kerjasama", "ketrampilan",
-                      "dipersilahkan", "merespon", "berhutang", "elit"):
+                      "dipersilahkan", "merespon", "berhutang", "elit", "script", "scriptnya"):
             self.assertIn("EJ", kode(f"Kata {salah} muncul."), salah)
 
     def test_bukan_salah_eja(self):
         for benar in ("Seekor rubah lewat.", "Silakan masuk.", "Ia memperhatikan detail.",
                       "Risiko kecil.", "Kami bekerja sama.", "Layanan tepercaya.",
                       "Penelitian ini melibatkan 40 responden.", "Sistemnya responsif dan kompleks.",
-                      "Ia bernapas lega.", "Pemahaman peserta naik."):
+                      "Ia bernapas lega.", "Pemahaman peserta naik.", "Skrip CI jalan.",
+                      "Aplikasinya ditulis dengan JavaScript."):
             self.assertNotIn("EJ", kode(benar), benar)
 
     def test_anda_kapital(self):
@@ -152,6 +162,35 @@ class EjaanDanTataBahasa(unittest.TestCase):
             self.assertNotIn("koma sebelum anak kalimat", nama(benar), benar)
         self.assertIn("TB", kode("Ia datang, meskipun hujan.", tingkat="TINJAU"))
         self.assertNotIn("TB", kode("Ia datang, meskipun hujan.", tingkat="KERAS"))
+
+    def test_koma_sesudah_penghubung(self):
+        aturan = "tanpa koma sesudah penghubung antarkalimat"
+        def tingkat(teks):
+            return [t["tingkat"] for t in periksa.periksa(teks)[0] if t["nama"] == aturan]
+        for salah in ("Oleh karena itu kami pindah.", "Harga naik. Namun pembeli tetap datang.",
+                      "Selain itu biaya turun.", "- Dengan demikian tim hemat.",
+                      "Stok habis. Namun demikian toko buka."):
+            self.assertEqual(["KERAS"], tingkat(salah), salah)
+        # kalimat dari ulasan PR 76: Jadi/Karena itu/Contohnya bisa membuka klausa biasa, jadi TINJAU
+        for ragu in ("Jadi aplikasi LangChain kamu tidak kena 400.",
+                     "Karena itu lebih baik kamu yang memilih waktunya.",
+                     "Contohnya pipeline evaluasi di Claude Sonnet 4.6 gagal.", "Akibatnya fatal."):
+            self.assertEqual(["TINJAU"], tingkat(ragu), ragu)
+        for benar in ("Jadi, aplikasi kamu aman.", "Oleh karena itu, kami pindah.", "Namun, pembeli datang.",
+                      "Namun demikian, toko buka.", "Harga naik, karena itu kami pindah.",
+                      "Ia ingin jadi dokter.", "## Jadi Apa Artinya", "Jadi?", "Contohnya: kopi dan teh.",
+                      "Jadilah pembeli cerdas.", "Data dari `Jadi foo` dibuang."):
+            self.assertEqual([], tingkat(benar), benar)
+
+    def test_kata_asing_berakhiran(self):
+        aturan = "kata asing + -nya tanpa tanda hubung"
+        for salah in ("Lihat outputnya di log.", "Filemu sudah terunggah.", "Requestnya ditolak.",
+                      "Lupa passwordnya?"):
+            self.assertIn(aturan, nama(salah), salah)
+        for benar in ("Lihat output-nya di log.", "Lihat keluarannya.", "Ia hanya bertanya.",
+                      "Semua punya file sendiri.", "Error-nya muncul.",
+                      "Cek `outputnya` di terminal."):
+            self.assertNotIn(aturan, nama(benar), benar)
 
     def test_konjungsi_dan_kata_depan_dari_eyd(self):
         self.assertIn("namun di tengah kalimat", nama("Tim bekerja keras, namun hasilnya kurang."))
