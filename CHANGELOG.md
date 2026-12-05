@@ -4,6 +4,20 @@ All notable changes to bahasa-skills are documented here. This project follows [
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-05
+
+### Added
+
+- `bahasa-inti`: kaidah EYD V "tanpa koma sebelum anak kalimat yang mengikuti induk kalimat" (*karena, sehingga, agar, supaya, jika, kalau, apabila, bila, bahwa*: KERAS; *meskipun, walaupun, ketika, saat, setelah, sebelum*: TINJAU) di `SKILL.md`, `references/ejaan-eyd.md`, dan `periksa.py`. Anak kalimat yang ditutup koma lagi (di depan induk atau sisipan) tidak ditandai.
+- `periksa.py`: *namun* di tengah kalimat (TINJAU), *Sehingga* di awal kalimat, *sehingga … maka*, *jika … maka* (TINJAU), penanda jamak ganda (*para pengembang-pengembang*), kata depan berlebih (*membahas tentang, terbuat daripada*), dan pleonasme *lalu kemudian, contohnya seperti, kalau seandainya*.
+- `references/ejaan-eyd.md`: tabel koma dan konjungsi (termasuk koma sebelum *yang* dan *yaitu:*), kalimat disambung koma, kesejajaran, pembuka partisipial.
+- Aturan di atas diangkat dari [indonesia-eyd-writing-skill](https://github.com/fathurwithyou/indonesia-eyd-writing-skill) (MIT, v3.4.0, commit `8bb3227e8788`); atribusi dan lisensinya di `skills/bahasa-inti/NOTICE`.
+
+### Changed
+
+- L10 tanda pisah dilonggarkan mengikuti EYD V: tanda pisah berpasangan yang mengapit keterangan tambahan atau aposisi, serta rentang, kini sah di semua ragam. Yang tetap KERAS: tanda pisah tunggal, en dash berspasi, dan "--". Tanda pisah apit yang bertubi (≥2 pasang dan lebih dari satu per 150 kata) menjadi TINJAU.
+- `description` `bahasa-inti` dipersempit: skill dipakai untuk tugas menulis, menyunting, mengoreksi, dan menerjemahkan teks bahasa Indonesia, bukan untuk setiap jawaban yang kebetulan berbahasa Indonesia.
+
 ### Security
 
 - Menghapus empat tautan rujukan di `sumber/` yang ditandai pemindai keamanan (redcomm.co.id, badoystudio.com, mkwk.unindra.ac.id); klaimnya tetap didukung sumber lain di daftar yang sama.

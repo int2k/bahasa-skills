@@ -69,11 +69,19 @@ class LaranganKeras(unittest.TestCase):
 
 
 class Format(unittest.TestCase):
-    def test_tanda_pisah(self):
-        self.assertIn("L10", kode("Toko ini—yang baru buka—ramai.", tingkat="KERAS"))
-        self.assertIn("L10", kode("Periode 2019—2022 dicatat.", tingkat="TINJAU"))
-        self.assertNotIn("L10", kode("Periode 2019—2022 dicatat.", tingkat="KERAS"))
-        self.assertIn("L10", kode("Periode 2019—2022 dicatat.", ragam="resmi", tingkat="KERAS"))
+    def test_tanda_pisah_sah_menurut_eyd(self):
+        for ragam in (None, "resmi"):
+            self.assertNotIn("L10", kode("Toko ini—yang baru buka—ramai.", ragam))
+            self.assertNotIn("L10", kode("Gerakan itu—amanat Sumpah Pemuda—terus digelorakan.", ragam))
+            self.assertNotIn("L10", kode("Periode 2019—2022 dicatat.", ragam))
+
+    def test_tanda_pisah_gaya(self):
+        self.assertIn("L10", kode("Toko ini ramai—dan itu penting.", tingkat="KERAS"))
+        self.assertIn("L10", kode("Hasilnya – seperti dugaan – naik.", tingkat="KERAS"))
+        self.assertIn("L10", kode("Toko ini—yang baru buka. Ramai—sekali.", tingkat="KERAS"))
+        bertubi = "Toko—baru—ramai. Kopi—enak—murah. Parkir—luas—gratis.\n"
+        self.assertIn("tanda pisah bertubi", nama(bertubi))
+        self.assertNotIn("L10", kode(bertubi, tingkat="KERAS"))
 
     def test_judul_eyd(self):
         self.assertIn("kata tugas berhuruf kapital di judul", nama("# Dampak Teknologi Dan Digitalisasi"))
@@ -129,6 +137,33 @@ class EjaanDanTataBahasa(unittest.TestCase):
         self.assertIn("TB", kode("Sistem yang mana harus diganti."))
         self.assertIn("TB", kode("Ini adalah merupakan masalah."))
         self.assertIn("TB", kode("Meskipun hujan, tetapi ia datang."))
+
+    def test_koma_anak_kalimat(self):
+        for salah in ("Mereka terlambat, sehingga tidak dapat mengikuti acara.",
+                      "Ikuti langkah ini, karena salah konfigurasi berdampak besar.",
+                      "Simpan kuitansinya, supaya kamu tidak bolak-balik.",
+                      "Ia mengatakan, bahwa harga naik.", "Saya akan datang, kalau diundang."):
+            self.assertIn("koma sebelum anak kalimat", nama(salah), salah)
+            self.assertIn("TB", kode(salah, tingkat="KERAS"), salah)
+        for benar in ("Mereka terlambat sehingga tidak dapat mengikuti acara.",
+                      "Kalau diundang, saya akan datang.", "Namun, karena hujan, acara batal.",
+                      "Data ini, jika valid, dipakai.", "Harga naik, karena itu kami pindah.",
+                      "Ia membawa buku, majalah, dan koran.", "Saya ingin pergi, tetapi hujan."):
+            self.assertNotIn("koma sebelum anak kalimat", nama(benar), benar)
+        self.assertIn("TB", kode("Ia datang, meskipun hujan.", tingkat="TINJAU"))
+        self.assertNotIn("TB", kode("Ia datang, meskipun hujan.", tingkat="KERAS"))
+
+    def test_konjungsi_dan_kata_depan_dari_eyd(self):
+        self.assertIn("namun di tengah kalimat", nama("Tim bekerja keras, namun hasilnya kurang."))
+        self.assertIn("sehingga di awal kalimat", nama("Hujan deras. Sehingga acara batal."))
+        self.assertNotIn("sehingga di awal kalimat", nama("Hujan deras sehingga acara batal."))
+        self.assertIn("jika ... maka", nama("Jika model gagal, maka tim mengganti parameter."))
+        self.assertIn("konjungsi ganda", nama("Stok habis sehingga pesanan ditunda, maka pelanggan dihubungi."))
+        self.assertIn("pleonasme", nama("Docker penting bagi para developer-developer."))
+        self.assertIn("pleonasme", nama("Klik simpan, lalu kemudian tutup."))
+        self.assertNotIn("pleonasme", nama("Para pengembang memakai kata-kata baku."))
+        self.assertIn("kata depan berlebih", nama("Kita membahas tentang Docker."))
+        self.assertNotIn("kata depan berlebih", nama("Kita membahas Docker."))
 
     def test_sapaan_tercampur(self):
         self.assertIn("sapaan tercampur", nama("Tingkatkan bisnis Anda. Kamu bisa mulai gratis."))

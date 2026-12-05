@@ -36,12 +36,29 @@ EYD Edisi V (Badan Bahasa, 2022) menggantikan PUEBI. Rujukan resmi: ejaan.kemend
 
 | Tanda | Kaidah yang sering dilanggar |
 |---|---|
-| Koma | Wajib sebelum *dan/atau* pada rincian ≥3: *domain, hosting, dan CMS*. Wajib setelah konjungsi antarkalimat: *Namun, … / Jadi, … / Oleh karena itu, …*. Wajib sebelum *tetapi, melainkan, sedangkan*. **Haram antara subjek dan predikat.** |
+| Koma | Wajib sebelum *dan/atau* pada rincian ≥3: *domain, hosting, dan CMS*. Wajib setelah konjungsi antarkalimat: *Namun, … / Jadi, … / Oleh karena itu, …*. Wajib sebelum *tetapi, melainkan, sedangkan*. **Haram antara subjek dan predikat** dan sebelum anak kalimat yang mengikuti induknya (lihat 4a). |
 | Titik dua | Setelah pernyataan lengkap yang diikuti rincian: *Ia butuh tiga hal: …*. Jangan dipakai bila rincian jadi pelengkap kalimat (*Ia butuh* → tanpa titik dua). |
 | Tanda hubung (-) | *se-* + kapital: *se-Indonesia*; *ke-* + angka: *abad ke-21*; angka + *-an*: *2000-an*; serapan campur: *di-upload* (lebih baik: diunggah). |
-| Tanda pisah (—) | EYD V memberi tiga pemakaian: mengapit keterangan yang bukan bagian utama kalimat, mengapit keterangan yang bisa saling menggantikan dengan bagian yang dijelaskan (aposisi), dan rentang bilangan, tanggal, atau tempat (*2019—2022, Senin—Jumat, Jakarta—Bandung*), tanpa spasi. Aturan paket ini lebih ketat: dua pemakaian pertama diganti koma atau kurung karena penulis Indonesia jarang memakainya dan pembaca telanjur membacanya sebagai gaya mesin; rentang boleh ditulis "sampai" atau "s.d.". |
+| Tanda pisah (—) | EYD V memberi tiga pemakaian, semuanya sah di ragam apa pun: mengapit keterangan yang bukan bagian utama kalimat (*Kemerdekaan itu—saya yakin—akan tercapai*), mengapit aposisi (*Gerakan itu—amanat Sumpah Pemuda—terus digelorakan*), dan rentang bilangan, tanggal, atau tempat (*2019—2022, Senin—Jumat, Jakarta—Bandung*), tanpa spasi. Karena "mengapit", tanda pisah keterangan selalu berpasangan dalam satu kalimat. Yang tetap dilarang paket ini (L10): tanda pisah tunggal pengganti koma, titik dua, atau titik; en dash berspasi (–) dan "--" sebagai tanda pisah; dan tanda pisah apit di hampir tiap paragraf. |
 | Petik | Petikan langsung dan makna khusus. Konsisten kutip lurus atau keriting, jangan campur. |
 | Garis miring | Pengganti *atau/per/tiap*: *Rp50.000/bulan*. |
+
+### 4a. Koma, konjungsi, dan anak kalimat
+
+Diangkat dari indonesia-eyd-writing-skill (lihat `NOTICE` di folder skill ini), berdasar EYD V Tanda Koma butir 3 dan 4 serta *Seri Penyuluhan Bahasa Indonesia* Badan Bahasa.
+
+| Pola | Kaidah | Contoh perbaikan |
+|---|---|---|
+| Induk + `, karena/sehingga/agar/supaya/jika/kalau/apabila/bila/bahwa` | Hapus koma bila induk kalimat di depan | *Mereka terlambat, sehingga tidak ikut* → *Mereka terlambat sehingga tidak ikut* |
+| Induk + `, meskipun/walaupun/ketika/saat/setelah/sebelum` | Sama; periksa dulu apakah bagian itu sisipan yang ditutup koma lagi | *Ia datang, meskipun hujan* → *Ia datang meskipun hujan* |
+| Anak kalimat + induk | Koma wajib | *Karena lelah, ia pulang.* · *Namun, karena hujan, acara batal.* |
+| `, namun` di tengah kalimat | *Namun* membuka kalimat baru | *Tim bekerja keras, namun hasilnya kurang* → *…, tetapi hasilnya kurang* |
+| *Sehingga* di awal kalimat | Anak kalimat tanpa induk | *Sehingga acara batal.* → gabung, atau *Akibatnya, acara batal.* |
+| `jika/karena/sehingga … maka` | Satu konjungsi per hubungan | *Jika model gagal, maka tim…* → *Jika model gagal, tim…* |
+| `, yang` | Koma hanya untuk keterangan tambahan, bukan pembatas | *Laporan yang terbit pada 2020 sudah usang* (pembatas) · *Laporan itu, yang terbit pada 2020, sudah usang* (tambahan) |
+| `yaitu:` | Sesudah *yaitu/yakni* dalam kalimat titik dua tidak perlu; cukup koma | *Ada dua hal, yaitu persediaan menipis dan harga naik.* |
+
+Pemeriksa otomatis menandai empat baris pertama dan pola *maka*; koma sebelum *yang* dan *yaitu:* dinilai sendiri.
 
 ## 5. Angka dan bilangan
 
@@ -86,6 +103,13 @@ Dua konstruksi benar melebur jadi satu yang salah:
 | Bagi para peserta dipersilakan masuk. | Peserta dipersilakan masuk. |
 | Dalam rapat itu memutuskan … | Rapat itu memutuskan … / Dalam rapat itu diputuskan … |
 | Menurut data BPS menyebutkan … | Data BPS menyebutkan … / Menurut data BPS, … |
+
+### Kalimat yang tidak utuh atau tidak sejajar
+
+- **Dua kalimat disambung koma saja**: *Analisis sudah selesai, hasilnya belum dilaporkan* → titik, atau *…, tetapi hasilnya belum dilaporkan*.
+- **Tidak sejajar**: unsur setara berbentuk sama. *dalam rangka peningkatan mutu, mendorong produktivitas, serta menjamin…* → *untuk meningkatkan mutu, mendorong produktivitas, serta menjamin…*. Pasangan *tidak hanya … tetapi juga*, *baik … maupun*, *bukan … melainkan* dipakai utuh (ingat L3 untuk *bukan hanya … tetapi juga*).
+- **Pembuka partisipial gaya Inggris**: *Berbicara kepada media, Janedri mengatakan…* → *Dalam wawancara dengan media, Janedri mengatakan…* atau dua kalimat.
+- **Pleonasme jamak dan kata depan**: *para pengembang-pengembang* → *para pengembang*; *membahas tentang* → *membahas*; *terbuat daripada* → *terbuat dari*; *lalu kemudian*, *contohnya seperti*, *kalau seandainya* → pilih satu.
 
 ## 9. Verba semu (`melakukan` + nomina)
 

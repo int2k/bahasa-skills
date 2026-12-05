@@ -184,12 +184,38 @@ ATURAN = [
     ("TB", KERAS, "pleonasme",
      r"\bagar supaya\b|\bdemi untuk\b|\bnaik ke atas\b|\bturun ke bawah\b|\bmundur ke belakang\b"
      r"|\bmaju ke depan\b|\bsejak dari\b|\bmulai sejak\b|\bdalam rangka untuk\b|\bdisebabkan karena\b"
-     r"|\bseperti misalnya\b|\bpara hadirin\b|\bsangat \w+ sekali\b|\bsaling \w+-me\w+\b",
-     "Buang salah satu."),
+     r"|\bseperti misalnya\b|\bpara hadirin\b|\bsangat \w+ sekali\b|\bsaling \w+-me\w+\b"
+     r"|\blalu kemudian\b|\bcontohnya seperti\b|\bkalau seandainya\b"
+     r"|\b(?:para|sejumlah|beberapa|seluruh|semua|berbagai) (\w+)-\1\b",
+     "Buang salah satu; penanda jamak tidak diikuti kata ulang (para pengembang)."),
+    ("TB", KERAS, "kata depan berlebih",
+     r"\b(?:membahas|mendiskusikan|membicarakan|mengenai) tentang\b|\bterbuat daripada\b"
+     r"|\b(?:maksud|tujuan) daripada\b",
+     "Verbanya sudah transitif: membahas X, terbuat dari, tujuan X."),
     ("TB", KERAS, "konjungsi ganda",
      r"\b(meskipun|walaupun|meski|walau)\b[^.!?\n]{3,100}?,\s*(tetapi|tapi|namun)\b"
-     r"|\bkarena\b[^.!?\n]{3,100}?,\s*maka\b",
+     r"|\b(karena|sehingga)\b[^.!?\n]{3,100}?,?\s*maka\b",
      "Satu konjungsi per hubungan."),
+    ("TB", TINJAU, "jika ... maka",
+     r"\b(jika|kalau|apabila|bila)\b[^.!?\n]{3,100}?,\s*maka\b",
+     "'maka' mubazir: 'Jika model gagal, tim mengganti parameter.' Pertahankan hanya di rumusan logika."),
+    # Koma sebelum anak kalimat yang mengikuti induk (EYD V, Tanda Koma butir 3-4; diangkat dari
+    # indonesia-eyd-writing-skill, lihat NOTICE). Anak kalimat yang ditutup koma lagi dalam kalimat
+    # yang sama dianggap anak kalimat di depan atau sisipan ("Namun, karena hujan, acara batal.").
+    # ponytail: perincian berkoma di dalam anak kalimat ("sehingga biaya, waktu, dan tenaga") ikut
+    # dilewati; perlu pengurai klausa bila kebocoran ini terbukti sering.
+    ("TB", KERAS, "koma sebelum anak kalimat",
+     r",\s+(?:karena|sehingga|agar|supaya|bahwa|jika|kalau|apabila|bila)\b"
+     r"(?!\s+(?:itu|ini|demikian|perlu|mungkin)\b)(?![^.!?\n]*,)",
+     "Induk kalimat di depan: hapus komanya ('Ia pulang karena lelah'). Koma hanya bila anak kalimat di depan."),
+    ("TB", TINJAU, "koma sebelum anak kalimat",
+     r",\s+(?:walaupun|meskipun|meski|walau|sekalipun|ketika|saat|sewaktu|setelah|sesudah|sebelum)\b"
+     r"(?!\s+(?:itu|ini|demikian|perlu|mungkin)\b)(?![^.!?\n]*,)",
+     "Bila ini anak kalimat yang mengikuti induk, hapus komanya ('Ia datang meskipun hujan')."),
+    ("TB", TINJAU, "namun di tengah kalimat", r",\s*namun\b",
+     "'namun' membuka kalimat baru ('… . Namun, …'); di tengah kalimat pakai 'tetapi'."),
+    ("TB", KERAS, "sehingga di awal kalimat", r"(?:^|[.!?]\s+)(?-i:Sehingga)\b",
+     "Anak kalimat tanpa induk: gabung ke kalimat sebelumnya, atau pakai 'Akibatnya,'."),
     ("TB", TINJAU, "subjek berkata depan",
      r"(^|[.!?]\s+)(bagi|kepada|dalam|dari|menurut|berdasarkan) [^.,!?\n]{3,60} "
      r"(menunjukkan|menyatakan|menyebutkan|membuktikan|mengatakan|memutuskan|dipersilakan)\b",
@@ -358,6 +384,7 @@ def periksa(teks, ragam=None, seo=False):
     formal = ragam in RAGAM_FORMAL
 
     sudah_cek_panjang = False
+    n_pisah_apit = 0
     for idx, (no, isi) in enumerate(baris):
         for kode, tingkat, nama, rx, saran in ATURAN_TERKOMPILASI:
             for m in rx.finditer(isi):
@@ -379,15 +406,22 @@ def periksa(teks, ragam=None, seo=False):
                 _tambah(temuan, "L4", KERAS, "tripel kata sifat", m.group(),
                         "Pilih satu yang paling benar, atau ganti dengan bukti.", no, m.start() + 1)
 
-        for m in RE_PISAH.finditer(isi):
-            rentang = RE_RENTANG.match(isi, m.start()) is not None
-            if rentang and not formal:
-                _tambah(temuan, "L10", TINJAU, "tanda pisah untuk rentang", isi[max(0, m.start() - 8):m.end() + 8],
-                        "Sah menurut EYD V; paket ini menyarankan 'sampai'.", no, m.start() + 1)
-            else:
-                _tambah(temuan, "L10", KERAS, "tanda pisah sebagai tanda baca gaya",
-                        isi[max(0, m.start() - 12):m.end() + 12],
-                        "Ganti koma, titik, atau kurung; rentang ditulis 'sampai'.", no, m.start() + 1)
+        # EYD V: tanda pisah (—) sah untuk rentang dan untuk mengapit keterangan tambahan atau
+        # aposisi, jadi berpasangan dalam satu kalimat. Tanda pisah tunggal, en dash berspasi,
+        # dan "--" adalah tanda baca gaya.
+        mulai = 0
+        for akhir in [m.start() for m in RE_KALIMAT.finditer(isi)] + [len(isi)]:
+            pisah = [m for m in RE_PISAH.finditer(isi, mulai, akhir) if not RE_RENTANG.match(isi, m.start())]
+            n_apit = sum(m.group() == "—" for m in pisah)
+            for m in pisah:
+                if m.group() != "—" or n_apit % 2:
+                    _tambah(temuan, "L10", KERAS, "tanda pisah sebagai tanda baca gaya",
+                            isi[max(0, m.start() - 12):m.end() + 12],
+                            "Tanda pisah hanya mengapit keterangan (Toko itu—baru buka—ramai). "
+                            "Selain itu ganti koma, titik, atau kurung.", no, m.start() + 1)
+            if n_apit % 2 == 0:
+                n_pisah_apit += n_apit // 2
+            mulai = akhir
 
         sisa = _buang_markup(isi)
         if len(sisa) > 3 and RE_EMOJI.match(sisa):
@@ -512,6 +546,9 @@ def periksa(teks, ragam=None, seo=False):
     if n_titik_koma >= 3 and n_titik_koma * 100 > n_kata:
         _tambah(temuan, "PG", TINJAU, "titik koma bertubi", f"{n_titik_koma} kali dalam {n_kata} kata",
                 "Pecah jadi kalimat terpisah.")
+    if n_pisah_apit >= 2 and n_pisah_apit * 150 > n_kata:
+        _tambah(temuan, "L10", TINJAU, "tanda pisah bertubi", f"{n_pisah_apit} pasang dalam {n_kata} kata",
+                "Sah per EYD V, tetapi bila tiap paragraf memakainya, ganti sebagian dengan koma atau kurung.")
     n_bukan = len(re.findall(r", bukan\b|\balih-alih\b|\bketimbang\b", teks_prosa, re.IGNORECASE))
     if n_bukan >= 3 and n_bukan * 120 > n_kata:
         _tambah(temuan, "PG", TINJAU, "kontras 'X, bukan Y' berulang", f"{n_bukan} kali dalam {n_kata} kata",
@@ -539,7 +576,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Pemeriksa slop dan salah tulis bahasa Indonesia.")
     ap.add_argument("berkas", nargs="+", help="path berkas, atau - untuk stdin")
     ap.add_argument("--ragam", choices=["beku", "resmi", "konsultatif", "santai", "akrab"],
-                    help="ragam teks; ragam formal memperketat tanda pisah dan kata percakapan")
+                    help="ragam teks; ragam formal memeriksa kata percakapan")
     ap.add_argument("--seo", action="store_true", help="periksa juga panjang judul pertama (patokan title tag 60 karakter)")
     ap.add_argument("--json", action="store_true", help="keluaran JSON")
     ap.add_argument("--keras-saja", action="store_true", help="sembunyikan temuan TINJAU")
