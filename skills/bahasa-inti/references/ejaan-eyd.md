@@ -111,6 +111,15 @@ Dua konstruksi benar melebur jadi satu yang salah:
 - **Pembuka partisipial gaya Inggris**: *Berbicara kepada media, Janedri mengatakan…* → *Dalam wawancara dengan media, Janedri mengatakan…* atau dua kalimat.
 - **Pleonasme jamak dan kata depan**: *para pengembang-pengembang* → *para pengembang*; *membahas tentang* → *membahas*; *terbuat daripada* → *terbuat dari*; *lalu kemudian*, *contohnya seperti*, *kalau seandainya* → pilih satu.
 
+### Salah kaprah yang sering muncul di teks mesin
+
+- ***di* untuk tempat, *pada* untuk waktu**: *di tahun 2025*, *di hari Senin* → *pada tahun 2025*, *pada hari Senin* (atau cukup *tahun ini*).
+- ***daripada* hanya untuk perbandingan** (*lebih murah daripada*). Makna asal atau bagian memakai *dari*: *salah satu daripada*, *berasal daripada*, *terdiri daripada* → *salah satu dari*, *berasal dari*, *terdiri atas*. Bentuk *daripada* ini terbawa dari bahasa Melayu.
+- **Superlatif ganda**: *ter-* sudah berarti "paling": *paling terbaik*, *lebih terbesar* → *terbaik*, *lebih besar*. (*paling terkenal* sah: *ter-* di situ bukan superlatif.)
+- **Peluluhan k-p-t-s**: huruf awal kata dasar *k, p, t, s* luluh sesudah *meN-*: *mengonsumsi, menyukseskan, menaati, menerjemahkan, memublikasikan*. Gugus konsonan tidak luluh (*mengkritik, memproduksi*), begitu pula *mengkaji* dan *mempunyai*. *Memperkerjakan* → *mempekerjakan*.
+- **Pembuka contoh + *dll.***: *antara lain*, *misalnya*, *seperti* sudah menandai daftar yang tidak lengkap, jadi *dll.*/*dsb.* di ujungnya mubazir. *Berdasarkan pada* → *berdasarkan* atau *berdasar pada*.
+- ***Sedangkan* tidak membuka kalimat** (sama dengan *sehingga*): *Toko A buka. Sedangkan toko B tutup.* → *Toko A buka, sedangkan toko B tutup.* atau *Sementara itu, …*. *Melainkan* berpasangan dengan *bukan*, bukan *tidak*.
+
 ## 9. Verba semu (`melakukan` + nomina)
 
 Verba tunggal hampir selalu lebih kuat:

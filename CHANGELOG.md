@@ -4,6 +4,14 @@ All notable changes to bahasa-skills are documented here. This project follows [
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-05
+
+### Added
+
+- `periksa.py`: aturan tata bahasa untuk salah kaprah yang sering dibuat mesin. KERAS: awalan *di-* dipisah (*di buat, di gunakan*), bentuk terikat dipisah (*non aktif, pasca panen*), peluluhan k-p-t-s (*mengkonsumsi, mensukseskan, memperkerjakan*), *daripada* untuk *dari* (*salah satu daripada, terdiri daripada*), superlatif ganda (*paling terbaik*), *di* untuk waktu (*di tahun 2025, di hari Senin*), pembuka contoh + *dll.* (*antara lain … dll.*), *Sedangkan* di awal kalimat, dan pleonasme *berdasarkan pada/atas*. TINJAU: *antar/sub/semi* dipisah, *seperti … dll.*, dan *tidak … melainkan*.
+- Aturan "kata depan dirangkai" kini juga menangkap kata depan + tempat (*dirumah, kesekolah, ditengah*) dan bentuk ber-*nya* (*diantaranya, kedepannya*).
+- `references/ejaan-eyd.md`: subbagian "Salah kaprah yang sering muncul di teks mesin" yang menjelaskan alasan aturan baru.
+
 ## [1.5.0] - 2026-12-05
 
 ### Added

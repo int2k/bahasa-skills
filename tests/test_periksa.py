@@ -165,6 +165,41 @@ class EjaanDanTataBahasa(unittest.TestCase):
         self.assertIn("kata depan berlebih", nama("Kita membahas tentang Docker."))
         self.assertNotIn("kata depan berlebih", nama("Kita membahas Docker."))
 
+    def test_kesalahan_tata_bahasa_mesin(self):
+        # (nama aturan, tingkat, contoh salah, contoh benar yang mirip)
+        kasus = [
+            ("kata depan dirangkai", "KERAS", "Ia bekerja dirumah.", "Ia bekerja di rumah."),
+            ("kata depan dirangkai", "KERAS", "Diantaranya ada tiga.", "Di antaranya ada tiga."),
+            ("kata depan dirangkai", "KERAS", "Rencana kedepannya jelas.", "Pesanan didesak masuk."),
+            ("awalan di- dipisah", "KERAS", "Laporan di buat tim.", "Laporan dibuat tim."),
+            ("awalan di- dipisah", "KERAS", "Data di gunakan ulang.", "Toko di kanan jalan."),
+            ("awalan di- dipisah", "KERAS", "Fitur di sukai pengguna.", "Kami tinggal di Tarakan."),
+            ("bentuk terikat dipisah", "KERAS", "Akun non aktif dihapus.", "Warga non-Indonesia hadir."),
+            ("bentuk terikat dipisah", "KERAS", "Masa pasca panen tiba.", "Masa pascapanen tiba."),
+            ("bentuk terikat dipisah", "TINJAU", "Bus antar kota berangkat.", "Bus antarkota berangkat."),
+            ("peluluhan k-p-t-s", "KERAS", "Kami mengkonsumsi gula.", "Tim mengkaji data mentah."),
+            ("peluluhan k-p-t-s", "KERAS", "Ayo mensukseskan acara.", "Kesehatan mental penting."),
+            ("peluluhan k-p-t-s", "KERAS", "Kami memperkerjakan 20 orang.", "Kami mempunyai menteri baru."),
+            ("pleonasme", "KERAS", "Berdasarkan pada data BPS.", "Berdasarkan data BPS."),
+            ("daripada untuk dari", "KERAS", "Ini salah satu daripada fitur kami.",
+             "Biayanya lebih murah daripada tahun lalu."),
+            ("daripada untuk dari", "KERAS", "Tim terdiri daripada lima orang.", "Tim terdiri atas lima orang."),
+            ("superlatif ganda", "KERAS", "Ini pilihan paling terbaik.", "Ini kota paling terkenal."),
+            ("di untuk waktu", "KERAS", "Harga naik di tahun 2025.", "Harga naik pada tahun 2025."),
+            ("di untuk waktu", "KERAS", "Kami buka di hari Senin.", "Kami buka di toko pusat."),
+            ("contoh lalu dan lain-lain", "KERAS", "Kami jual, antara lain, roti, kue, dll.",
+             "Kami jual roti, kue, dll."),
+            ("contoh lalu dan lain-lain", "TINJAU", "Ada camilan seperti keripik, kacang, dan sebagainya.",
+             "Ada camilan seperti keripik dan kacang."),
+            ("tidak ... melainkan", "TINJAU", "Ia tidak pergi, melainkan tidur.", "Ia bukan pergi, melainkan tidur."),
+            ("sedangkan di awal kalimat", "KERAS", "Toko A buka. Sedangkan toko B tutup.",
+             "Toko A buka, sedangkan toko B tutup."),
+        ]
+        for aturan, tingkat, salah, benar in kasus:
+            temuan = periksa.periksa(salah)[0]
+            self.assertIn((aturan, tingkat), [(t["nama"], t["tingkat"]) for t in temuan], salah)
+            self.assertNotIn(aturan, nama(benar), benar)
+
     def test_sapaan_tercampur(self):
         self.assertIn("sapaan tercampur", nama("Tingkatkan bisnis Anda. Kamu bisa mulai gratis."))
         self.assertNotIn("sapaan tercampur", nama('Pembeli bertanya, "Anda buka?" Kamu jawab: buka.'))
