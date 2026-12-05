@@ -138,6 +138,7 @@ Seluruh sumber terdokumentasi di [sumber/](sumber/). Garis besarnya:
 - Ivan Lanin: kerangka "baik, benar, luwes", lima ragam formalitas, *Xenoglosofilia: Kenapa Harus Nginggris?* (2018), *Recehan Bahasa* (2020), Narabahasa.
 - EYD Edisi V (ejaan.kemendikdasmen.go.id), KBBI VI Daring (kbbi.kemendikdasmen.go.id), PASTI (pasti.kemendikdasmen.go.id). Butir kapital judul, tanda pisah, dan *maha-* serta beberapa lema dicek langsung ke laman resminya pada November 2026.
 - Wikipedia *Signs of AI writing* (dibaca ulang November 2026), kajian *excess vocabulary* (Kobak dkk., Science Advances 2025), kerangka Antislop (Paech dkk., 2025), serta pengamatan penyunting Indonesia, diadaptasi ke penanda slop berbahasa Indonesia.
+- [indonesia-eyd-writing-skill](https://github.com/fathurwithyou/indonesia-eyd-writing-skill) karya Muhammad Fathur Rizky (MIT, v3.4.0, commit `8bb3227e8788`): kaidah koma sebelum anak kalimat, *namun*/*sehingga*/*maka*, penanda jamak ganda, kata depan berlebih, dan ringkasan kalimat tidak sejajar di `bahasa-inti` diangkat dari sana. Teks lisensinya ada di [skills/bahasa-inti/NOTICE](skills/bahasa-inti/NOTICE); lisensi MIT paket ini tetap berlaku untuk sisanya.
 - Praktik industri Indonesia: prinsip UX writing Gojek/tiket.com/Tokopedia, Etika Pariwara Indonesia Amandemen 2020 (butir 1.2.2 tentang superlatif), dokumen resmi Google Search Central (helpful content, E-E-A-T).
 
 ## Struktur
