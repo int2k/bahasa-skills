@@ -168,8 +168,32 @@ ATURAN = [
     # ---- EJ / TB
     ("EJ", KERAS, "kata depan dirangkai",
      r"\b(dimana|kemana|disini|disitu|disana|diantara|diatas|dibawah|didalam|diluar|disamping"
-     r"|kedalam|keatas|kebawah|kesana|kesini)\b",
+     r"|dirumah|dikantor|disekolah|dikampus|dipasar|dikota|didesa|dijalan|ditengah|diakhir|diawal"
+     r"|didepan|dibelakang|disebelah|kedalam|keatas|kebawah|kesana|kesini|kerumah|kekantor|kesekolah"
+     r"|kedepan|kebelakang|ketengah)(?:nya)?\b",
      "Kata depan di/ke ditulis terpisah: di mana, di sini, ke dalam."),
+    # Verba berakhiran -kan yang huruf kecil hampir pasti verba pasif; nomina -kan yang lazim
+    # sesudah "di" dikecualikan. Nama tempat (Tarakan) berhuruf kapital, jadi tidak tertangkap.
+    ("EJ", KERAS, "awalan di- dipisah",
+     r"\bdi (?-i:(?!(?:kanan|ikan|pekan|rekan|pakan|pangkalan|bukan)\b)[a-z]+kan)\b"
+     r"|\bdi (?:buat|tulis|baca|lihat|kirim|ambil|pakai|jual|beli|simpan|ubah|hapus|unduh|unggah"
+     r"|cek|klik|bahas|sebut|miliki|ikuti|sukai|hadiri|kunjungi|pahami|ketahui|perbaiki|perbarui)\b",
+     "Awalan di- pada verba pasif dirangkai: dibuat, dilakukan, diunduh."),
+    # Bentuk terikat (EYD V, Kata Turunan): serangkai; tanda hubung hanya sebelum huruf kapital.
+    # "antar" juga verba (antar jemput), "sub" dan "semi" jarang tapi bisa berdiri sendiri: TINJAU.
+    ("EJ", KERAS, "bentuk terikat dipisah",
+     r"(?-i:\b(?:[Pp]asca|[Pp]ra|[Nn]on|[Mm]ulti)[- ][a-z]\w*)",
+     "Bentuk terikat ditulis serangkai: pascapanen, nonaktif, multiplatform. Tanda hubung hanya sebelum kapital."),
+    ("EJ", TINJAU, "bentuk terikat dipisah",
+     r"(?-i:\b(?:[Aa]ntar|[Ss]ub|[Ss]emi)[- ][a-z]\w*)",
+     "Bila ini bentuk terikat, rangkai: antarkota, subbab, semifinal. 'antar' sebagai verba (antar jemput) sah."),
+    # KPST luluh sesudah meN- (mengonsumsi, menyukseskan). k/s + vokal hampir tanpa pengecualian
+    # selain "mengkaji"; t/p memakai daftar karena mental, menteri, mempunyai, mempelai sah.
+    ("EJ", KERAS, "peluluhan k-p-t-s",
+     r"\bmengk(?!aji)[aeiou]\w*|\bmens[aeiou]\w*"
+     r"|\bment(?:aati|erjemah|ertawa|argetkan)\w*|\bmemp(?:opuler|ublikasi|arkir|atenkan)\w*"
+     r"|\b(?:mem|di)perkerjakan\b|\bmengenyampingkan\b",
+     "k, p, t, s awal kata dasar luluh: mengonsumsi, menyukseskan, menaati, memublikasikan, mempekerjakan."),
     ("EJ", KERAS, "gabungan kata",
      r"\b(terimakasih|tanggungjawab|kerjasama|orangtua|walikota|sosial media)\b",
      "terima kasih, tanggung jawab, kerja sama, orang tua, wali kota, media sosial."),
@@ -185,13 +209,37 @@ ATURAN = [
      r"\bagar supaya\b|\bdemi untuk\b|\bnaik ke atas\b|\bturun ke bawah\b|\bmundur ke belakang\b"
      r"|\bmaju ke depan\b|\bsejak dari\b|\bmulai sejak\b|\bdalam rangka untuk\b|\bdisebabkan karena\b"
      r"|\bseperti misalnya\b|\bpara hadirin\b|\bsangat \w+ sekali\b|\bsaling \w+-me\w+\b"
-     r"|\blalu kemudian\b|\bcontohnya seperti\b|\bkalau seandainya\b"
+     r"|\blalu kemudian\b|\bcontohnya seperti\b|\bkalau seandainya\b|\bberdasarkan (?:pada|atas)\b"
      r"|\b(?:para|sejumlah|beberapa|seluruh|semua|berbagai) (\w+)-\1\b",
      "Buang salah satu; penanda jamak tidak diikuti kata ulang (para pengembang)."),
     ("TB", KERAS, "kata depan berlebih",
      r"\b(?:membahas|mendiskusikan|membicarakan|mengenai) tentang\b|\bterbuat daripada\b"
      r"|\b(?:maksud|tujuan) daripada\b",
      "Verbanya sudah transitif: membahas X, terbuat dari, tujuan X."),
+    # daripada hanya untuk perbandingan; makna asal/bagian memakai dari (bentuk Melayu masuk lewat mesin).
+    ("TB", KERAS, "daripada untuk dari",
+     r"\b(?:salah satu|sebagian(?: besar| kecil)?|kebanyakan|bagian|berasal|terdiri) daripada\b",
+     "daripada hanya untuk perbandingan: salah satu dari, berasal dari, terdiri atas."),
+    ("TB", KERAS, "superlatif ganda",
+     r"\b(?:paling|sangat|amat|lebih) ter(?:baik|besar|kecil|murah|mahal|cepat|tinggi|rendah|penting"
+     r"|banyak|baru|lama|akhir|dekat|jauh|kuat|lengkap)\b",
+     "ter- sudah berarti paling: terbaik, bukan paling terbaik."),
+    ("TB", KERAS, "di untuk waktu",
+     r"\bdi (?:tahun|abad|tanggal|bulan|pekan|minggu) (?:\d|ke-|(?:ini|itu|lalu|depan|pertama|terakhir"
+     r"|mendatang|berikutnya|sebelumnya|januari|februari|maret|april|mei|juni|juli|agustus|september"
+     r"|oktober|november|desember)\b)"
+     r"|\bdi hari (?:ke-|(?:senin|selasa|rabu|kamis|jumat|sabtu|minggu|ini|itu|pertama|terakhir)\b)",
+     "di untuk tempat, pada untuk waktu: pada tahun 2025, pada hari Senin, atau cukup 'tahun ini'."),
+    ("TB", KERAS, "contoh lalu dan lain-lain",
+     r"\b(?:antara lain|di antaranya|misalnya|contohnya)\b[^.!?\n]{3,150}?"
+     r"\b(?:dan lain-lain|dan lain sebagainya|dan sebagainya|dll|dsb)\b",
+     "Pembuka contoh sudah berarti daftarnya tidak lengkap: hapus dll./dsb."),
+    ("TB", TINJAU, "contoh lalu dan lain-lain",
+     r"\b(?:seperti|termasuk)\b[^.!?\n]{3,150}?\b(?:dan lain-lain|dan lain sebagainya|dan sebagainya|dll|dsb)\b",
+     "Bila 'seperti' membuka contoh, hapus dll./dsb."),
+    ("TB", TINJAU, "tidak ... melainkan",
+     r"\btidak (?!hanya|cuma|sekadar|sekedar|semata|melulu)\w+[^.!?\n]{0,60}?,?\s*melainkan\b",
+     "Pasangan 'melainkan' adalah 'bukan': 'bukan X, melainkan Y'; atau 'tidak X, tetapi Y'."),
     ("TB", KERAS, "konjungsi ganda",
      r"\b(meskipun|walaupun|meski|walau)\b[^.!?\n]{3,100}?,\s*(tetapi|tapi|namun)\b"
      r"|\b(karena|sehingga)\b[^.!?\n]{3,100}?,?\s*maka\b",
@@ -216,6 +264,8 @@ ATURAN = [
      "'namun' membuka kalimat baru ('… . Namun, …'); di tengah kalimat pakai 'tetapi'."),
     ("TB", KERAS, "sehingga di awal kalimat", r"(?:^|[.!?]\s+)(?-i:Sehingga)\b",
      "Anak kalimat tanpa induk: gabung ke kalimat sebelumnya, atau pakai 'Akibatnya,'."),
+    ("TB", KERAS, "sedangkan di awal kalimat", r"(?:^|[.!?]\s+)(?-i:Sedangkan)\b",
+     "Konjungsi intrakalimat: gabung dengan koma ('…, sedangkan …') atau pakai 'Sementara itu,'."),
     ("TB", TINJAU, "subjek berkata depan",
      r"(^|[.!?]\s+)(bagi|kepada|dalam|dari|menurut|berdasarkan) [^.,!?\n]{3,60} "
      r"(menunjukkan|menyatakan|menyebutkan|membuktikan|mengatakan|memutuskan|dipersilakan)\b",
