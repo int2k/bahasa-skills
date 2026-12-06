@@ -418,6 +418,29 @@ def baris_bersih(teks):
         yield no + 1, isi
 
 
+def _judul_frontmatter(teks):
+    """Kembalikan (nomor baris, nilai) kunci `title:` di frontmatter YAML, atau None."""
+    baris = teks.splitlines()
+    if not baris or baris[0].strip() != "---":
+        return None
+    for i in range(1, len(baris)):
+        if baris[i].strip() == "---":
+            return None
+        m = re.match(r"title:\s*(.*?)\s*$", baris[i])
+        if m:
+            nilai = re.sub(r"\s+#.*$", "", m.group(1)) if m.group(1)[:1] not in "'\"" else m.group(1)
+            if len(nilai) >= 2 and nilai[0] == nilai[-1] and nilai[0] in "'\"":
+                nilai = nilai[1:-1]
+            return i + 1, nilai
+    return None
+
+
+def _cek_panjang_judul(temuan, judul, no):
+    if len(judul.strip()) > 60:
+        _tambah(temuan, "L10", TINJAU, "judul lebih dari 60 karakter", f"{len(judul.strip())} karakter",
+                "Sebagai title tag akan terpotong di hasil pencarian; patokan 50 sampai 60.", no, 1)
+
+
 def _tambah(temuan, kode, tingkat, nama, kutipan, saran, baris=0, kolom=0):
     temuan.append({"kode": kode, "tingkat": tingkat, "nama": nama, "kutipan": kutipan.strip()[:90],
                    "saran": saran, "baris": baris, "kolom": kolom})
@@ -461,6 +484,11 @@ def periksa(teks, ragam=None, seo=False):
     formal = ragam in RAGAM_FORMAL
 
     sudah_cek_panjang = False
+    if seo:
+        fm = _judul_frontmatter(teks)
+        if fm:
+            sudah_cek_panjang = True
+            _cek_panjang_judul(temuan, fm[1], fm[0])
     n_pisah_apit = 0
     for idx, (no, isi) in enumerate(baris):
         for kode, tingkat, nama, rx, saran in ATURAN_TERKOMPILASI:
@@ -509,9 +537,7 @@ def periksa(teks, ragam=None, seo=False):
         if judul and not judul.isupper():
             if seo and not sudah_cek_panjang:
                 sudah_cek_panjang = True
-                if len(judul.strip()) > 60:
-                    _tambah(temuan, "L10", TINJAU, "judul lebih dari 60 karakter", f"{len(judul.strip())} karakter",
-                            "Sebagai title tag akan terpotong di hasil pencarian; patokan 50 sampai 60.", no, 1)
+                _cek_panjang_judul(temuan, judul, no)
             kata = re.findall(r"[A-Za-zÀ-ÿ0-9'/%-]+|[:?!]", judul)
             for i, k in enumerate(kata[1:], 1):
                 if k[0].isupper() and k.lower() in KATA_TUGAS and kata[i - 1] not in ":?!":
@@ -654,7 +680,7 @@ def main(argv=None):
     ap.add_argument("berkas", nargs="+", help="path berkas, atau - untuk stdin")
     ap.add_argument("--ragam", choices=["beku", "resmi", "konsultatif", "santai", "akrab"],
                     help="ragam teks; ragam formal memeriksa kata percakapan")
-    ap.add_argument("--seo", action="store_true", help="periksa juga panjang judul pertama (patokan title tag 60 karakter)")
+    ap.add_argument("--seo", action="store_true", help="periksa juga panjang judul: title: di frontmatter, atau judul pertama (patokan title tag 60 karakter)")
     ap.add_argument("--json", action="store_true", help="keluaran JSON")
     ap.add_argument("--keras-saja", action="store_true", help="sembunyikan temuan TINJAU")
     ap.add_argument("--ketat", action="store_true", help="kode keluar 1 bila ada temuan KERAS")
