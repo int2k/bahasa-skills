@@ -226,6 +226,55 @@ class EjaanDanTataBahasa(unittest.TestCase):
         self.assertIn("kata depan berlebih", nama("Kita membahas tentang Docker."))
         self.assertNotIn("kata depan berlebih", nama("Kita membahas Docker."))
 
+    def test_bentuk_terikat_kata_asing(self):
+        aturan = "bentuk terikat dipisah"
+        for salah in ("Akun non-aktif dihapus.", "Akun non aktif dihapus.", "Nilai non default dipakai.",
+                      "Masa pasca-panen tiba.", "Bus antar-kota berangkat."):
+            self.assertIn(aturan, nama(salah), salah)
+        for benar in ("Ia memakai nilai non-default untuk sampling.", "Rapat pasca-deploy dimulai.",
+                      "Fitur multi-browser siap.", "Ada sub-header baru."):
+            self.assertNotIn(aturan, nama(benar), benar)
+
+    def test_kutipan_langsung_dilewati(self):
+        aturan = "bentuk terikat dipisah"
+        for kutipan in ('Dokumen menulis *"relies on a non aktif value"* di sana.',
+                        'Ia berkata, "akun non aktif dihapus," lalu pergi.',
+                        "Ia berkata, “akun non aktif dihapus,” lalu pergi.",
+                        "> Akun non aktif dihapus.", "> Silahkan masuk, anda dipersilakan."):
+            self.assertEqual([], kode(kutipan, tingkat="KERAS"), kutipan)
+        temuan = periksa.periksa('Kata "non aktif" ditulis non aktif di sini.')[0]
+        self.assertEqual([(aturan, 26)], [(t["nama"], t["kolom"]) for t in temuan if t["nama"] == aturan])
+        self.assertIn("kata tidak baku", nama("Silahkan masuk."))
+
+    def test_pola_kalimat_berulang(self):
+        teks = ("Yang baru datang bersama 2.0.0 adalah versi API-nya.\n\nIni pembuka. Yang berbeda adalah "
+                "header-nya.\n\n## Yang dijamin ialah bentuknya\n")
+        temuan = [t for t in periksa.periksa(teks)[0] if t["nama"] == "pola 'Yang X adalah Y' berulang"]
+        self.assertEqual([("TINJAU", "3 kali, baris 1, 3, 5")], [(t["tingkat"], t["kutipan"]) for t in temuan])
+        for kurang in ("Yang baru adalah versi.\n\nYang lama adalah tipe.\n",
+                       "Barang yang dijual adalah kopi. Toko yang buka adalah toko A. Data yang hilang adalah log.",
+                       "Yang baru, katanya, adalah versi. Yang lama. Ini adalah tipe. Yang dijamin hanya bentuk.",
+                       '"Yang baru adalah versi." "Yang lama adalah tipe." "Yang dijamin adalah bentuk."'):
+            self.assertNotIn("pola 'Yang X adalah Y' berulang", nama(kurang), kurang)
+
+    def test_titik_dua_pengumuman_berulang(self):
+        aturan = "titik dua pengumuman berulang"
+        teks = ("Error yang paling mudah ditangani: error-nya langsung muncul di log.\n\n"
+                "Di sisimu tidak: agent tetap jalan tanpa tanda.\n\n"
+                "Kamu kembali ke masalah tadi: tertinggal di API lama tanpa sadar.\n")
+        temuan = [t for t in periksa.periksa(teks)[0] if t["nama"] == aturan]
+        self.assertEqual([("TINJAU", "3 kali, baris 1, 3, 5")], [(t["tingkat"], t["kutipan"]) for t in temuan])
+        self.assertNotIn("titik dua bertubi", nama(teks))
+        bukan = ("Ada tiga parameter yang dihapus: temperature, top_p, dan top_k.\n"
+                 "Catatan: contoh ini hanya potongan.\n"
+                 "**Penulis tamu kami:** tim riset internal.\n"
+                 "Kami menjual tiga produk utama:\n- kopi\n- teh\n"
+                 "Contoh dari dokumen (catatan: hanya prinsip) tersedia.\n"
+                 'Ia menulis, "hasilnya jelas sekali: semua gagal total."\n'
+                 "## Bagian yang paling penting: hasil uji\n"
+                 "Rumus yang bekerja di sini: hasil → pembatas.\n")
+        self.assertNotIn(aturan, nama(bukan))
+
     def test_kesalahan_tata_bahasa_mesin(self):
         # (nama aturan, tingkat, contoh salah, contoh benar yang mirip)
         kasus = [

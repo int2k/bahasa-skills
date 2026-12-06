@@ -131,5 +131,5 @@ melakukan analisis → menganalisis · melakukan penelitian → meneliti · mela
 ## 10. Catatan pemeliharaan
 
 - Penulisan *maha-*: EYD V (Kata Turunan, butir 1.e) menetapkan bentuk terikat *maha-* yang mengacu pada nama atau sifat Tuhan ditulis **terpisah dengan huruf awal kapital**: *Yang Maha Esa, Tuhan Yang Maha Kuasa, Yang Maha Pengasih*. Ini berbeda dari PUEBI, yang merangkaikan *maha-* dengan kata dasar.
-- Bentuk terikat + kata asing bercetak miring memakai tanda hubung: anti-*mainstream*, pasca-*reshuffle*.
+- Bentuk terikat + kata asing bercetak miring memakai tanda hubung: anti-*mainstream*, pasca-*reshuffle*, non-*default*.
 - EYD V menghapus panduan tanda baca daftar pustaka: ikuti gaya sitasi yang berlaku (APA dsb.), bukan pedoman ejaan.
