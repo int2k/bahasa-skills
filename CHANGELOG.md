@@ -8,6 +8,12 @@ All notable changes to bahasa-skills are documented here. This project follows [
 
 - `bahasa-website/references/ux-writing.md`: contoh pesan galat 5xx kini *Server-nya* (kata asing + *-nya* memakai tanda hubung), sesuai pemeriksa v1.6.1.
 
+## [1.6.2] - 2026-12-06
+
+### Fixed
+
+- `periksa.py --seo` kini juga mengukur nilai `title:` di frontmatter YAML (berkutip atau tidak) dan melaporkannya dengan nomor baris aslinya. Sebelumnya frontmatter dibuang sebelum pemindaian, jadi judul artikel Astro atau Hugo yang hanya ada di frontmatter tidak pernah diukur. Panjang judul tetap diukur sekali per dokumen: `title:` di frontmatter lebih dulu, lalu judul pertama di badan bila tidak ada. Aturan lain tetap tidak memindai frontmatter.
+
 ## [1.6.1] - 2026-12-06
 
 Celah pemeriksa yang ditemukan saat bahasa-inti mengulas teks bahasa Indonesia sebuah artikel teknis.

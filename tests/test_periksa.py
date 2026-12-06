@@ -109,6 +109,28 @@ class Format(unittest.TestCase):
         self.assertIn("judul lebih dari 60 karakter", [t["nama"] for t in periksa.periksa(panjang, seo=True)[0]])
         self.assertNotIn("judul lebih dari 60 karakter", nama(panjang))
 
+    def test_panjang_judul_frontmatter_seo(self):
+        def panjang_seo(teks, seo=True):
+            return [t for t in periksa.periksa(teks, seo=seo)[0] if t["nama"] == "judul lebih dari 60 karakter"]
+        judul = "Cara Mengatur Keuangan Rumah Tangga dengan Gaji UMR Pakai Rumus 50/30/20 Tiap Bulan"
+        badan = "Rumus ini membagi gaji jadi tiga pos.\n"
+        teks = f"---\nlayout: post\ntitle: {judul}\n---\n\n{badan}"
+        temuan = panjang_seo(teks)
+        self.assertEqual(1, len(temuan))
+        self.assertEqual(3, temuan[0]["baris"])
+        self.assertEqual(f"{len(judul)} karakter", temuan[0]["kutipan"])
+        self.assertEqual([], panjang_seo(teks, seo=False))
+        for kutip in ('"', "'"):
+            self.assertEqual(1, len(panjang_seo(f"---\ntitle: {kutip}{judul}{kutip}\n---\n{badan}")))
+        pas = "x" * 60
+        self.assertEqual([], panjang_seo(f"---\ntitle: \"{pas}\"\n---\n{badan}"))
+        self.assertEqual([], panjang_seo(f"---\ntitle: {pas}  # catatan\n---\n{badan}"))
+        # judul frontmatter diukur lebih dulu; H1 panjang di badan tidak diukur lagi
+        self.assertEqual([], panjang_seo(f"---\ntitle: Pendek\n---\n\n# {judul}\n\n{badan}"))
+        # kunci bersarang bukan judul; tanpa title: kembali ke judul badan
+        self.assertEqual(1, len(panjang_seo(f"---\nseo:\n  title: Pendek\n---\n\n# {judul}\n\n{badan}")))
+        self.assertEqual(1, len(panjang_seo(f"# {judul}\n\n{badan}")))
+
     def test_hashtag(self):
         self.assertIn("hashtag berlebih", nama("Promo. #a1 #b2 #c3 #d4 #e5 #f6"))
         self.assertNotIn("hashtag berlebih", nama("Promo. #a1 #b2 #c3 #d4 #e5"))
