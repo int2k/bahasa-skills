@@ -8,6 +8,19 @@ All notable changes to bahasa-skills are documented here. This project follows [
 
 - `bahasa-website/references/ux-writing.md`: contoh pesan galat 5xx kini *Server-nya* (kata asing + *-nya* memakai tanda hubung), sesuai pemeriksa v1.6.1.
 
+## [1.7.0] - 2026-12-06
+
+Temuan ulasan kedua bahasa-inti atas artikel teknis yang sama.
+
+### Added
+
+- `periksa.py`: dua bentuk kalimat berulang dihitung per dokumen dan dilaporkan sekali (TINJAU, PG) bila muncul 3 kali atau lebih, lengkap dengan nomor barisnya. *Pola 'Yang X adalah Y' berulang*: kalimat yang dibuka *Yang*, disusul satu sampai enam kata, lalu *adalah/ialah*. *Titik dua pengumuman berulang*: titik dua di tengah kalimat yang disusul klausa berhuruf kecil. Titik dua pembuka rincian (*a, b, dan c*), baris `Label:`, label tebal, dan titik dua di dalam kurung tidak dihitung. Bila aturan ini terpicu, "titik dua bertubi" tidak dilaporkan lagi untuk dokumen yang sama.
+
+### Fixed
+
+- "bentuk terikat dipisah" tidak lagi menandai bentuk terikat + kata asing yang belum diserap (*non-default, pasca-deploy, sub-header*). Pemeriksa memakai daftar kata asing yang sama dengan aturan *-nya*, jadi kedua aturan tidak lagi saling bertentangan (*default-nya* tetapi *nondefault*). Kata asli tetap ditandai (*non-aktif, non aktif*). `references/ejaan-eyd.md` mendapat contoh *non-default*.
+- Aturan ejaan dan tata bahasa (EJ, TB, kata baku, *Anda*) melewati kutipan langsung, yang tidak boleh disunting: teks di antara tanda petik dalam satu baris (`"…"`, `“…”`, termasuk `*"…"*` bercetak miring) dan baris blockquote markdown (`> …`). Aturan slop (L1 sampai L10) tetap memindai kutipan.
+
 ## [1.6.2] - 2026-12-06
 
 ### Fixed

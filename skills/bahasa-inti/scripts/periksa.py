@@ -14,7 +14,10 @@ Tingkat temuan:
 Kode mengikuti Sepuluh Larangan Keras di SKILL.md (L1 sampai L10), ditambah
 EJ (ejaan dan kata baku), TB (tata bahasa), KS (konsistensi), dan PG (pola
 pengganti). Teks di dalam backtick dan blok kode dilewati, jadi kutipan contoh
-bisa dibungkus backtick. Skrip ini hanya mengenali pola yang tampak dari kata
+bisa dibungkus backtick. Aturan ejaan dan tata bahasa (EJ, TB, kata baku, Anda)
+juga melewati kutipan langsung, yang tidak boleh disunting: teks di antara tanda
+petik dalam satu baris ("…", “…”, termasuk *"…"* bercetak miring) dan baris
+blockquote markdown (> …). Skrip ini hanya mengenali pola yang tampak dari kata
 dan tanda baca. Spesifisitas, dasar klaim, dan ketepatan ragam tetap harus dibaca
 sendiri: nol temuan tidak berarti teks sudah baik.
 
@@ -30,6 +33,13 @@ import statistics
 import sys
 
 KERAS, TINJAU = "KERAS", "TINJAU"
+
+# Daftar tertutup kata Inggris yang belum diserap. Dipakai aturan -nya (output-nya) dan aturan
+# bentuk terikat (non-default): bentuk terikat + kata asing memakai tanda hubung (ejaan-eyd.md).
+# script sengaja tidak masuk: NONBAKU sudah mengarahkannya ke skrip(nya).
+ASING = (r"(?:output|input|file|error|header|request|response|wrapper|default|server|client|browser"
+         r"|plugin|prompt|payload|endpoint|update|upload|download|link|password|username|dashboard"
+         r"|deadline|feedback|website|framework|repository|branch|commit|deploy|bug)")
 
 # (kode, tingkat, nama, pola, saran)
 ATURAN = [
@@ -184,13 +194,14 @@ ATURAN = [
      r"|\bdi (?:buat|tulis|baca|lihat|kirim|ambil|pakai|jual|beli|simpan|ubah|hapus|unduh|unggah"
      r"|cek|klik|bahas|sebut|miliki|ikuti|sukai|hadiri|kunjungi|pahami|ketahui|perbaiki|perbarui)\b",
      "Awalan di- pada verba pasif dirangkai: dibuat, dilakukan, diunduh."),
-    # Bentuk terikat (EYD V, Kata Turunan): serangkai; tanda hubung hanya sebelum huruf kapital.
+    # Bentuk terikat (EYD V, Kata Turunan): serangkai; tanda hubung hanya sebelum huruf kapital
+    # atau kata asing (non-default, sesuai ejaan-eyd.md dan aturan -nya di bawah).
     # "antar" juga verba (antar jemput), "sub" dan "semi" jarang tapi bisa berdiri sendiri: TINJAU.
     ("EJ", KERAS, "bentuk terikat dipisah",
-     r"(?-i:\b(?:[Pp]asca|[Pp]ra|[Nn]on|[Mm]ulti)[- ][a-z]\w*)",
+     r"(?-i:\b(?:[Pp]asca|[Pp]ra|[Nn]on|[Mm]ulti)(?: |-(?!" + ASING + r"\b))[a-z]\w*)",
      "Bentuk terikat ditulis serangkai: pascapanen, nonaktif, multiplatform. Tanda hubung hanya sebelum kapital."),
     ("EJ", TINJAU, "bentuk terikat dipisah",
-     r"(?-i:\b(?:[Aa]ntar|[Ss]ub|[Ss]emi)[- ][a-z]\w*)",
+     r"(?-i:\b(?:[Aa]ntar|[Ss]ub|[Ss]emi)(?: |-(?!" + ASING + r"\b))[a-z]\w*)",
      "Bila ini bentuk terikat, rangkai: antarkota, subbab, semifinal. 'antar' sebagai verba (antar jemput) sah."),
     # KPST luluh sesudah meN- (mengonsumsi, menyukseskan). k/s + vokal hampir tanpa pengecualian
     # selain "mengkaji"; t/p memakai daftar karena mental, menteri, mempunyai, mempelai sah.
@@ -202,12 +213,9 @@ ATURAN = [
     ("EJ", KERAS, "gabungan kata",
      r"\b(terimakasih|tanggungjawab|kerjasama|orangtua|walikota|sosial media)\b",
      "terima kasih, tanggung jawab, kerja sama, orang tua, wali kota, media sosial."),
-    # Daftar tertutup kata Inggris yang belum diserap, agar kata asli berakhiran -nya tidak tersentuh.
-    # script sengaja tidak masuk: NONBAKU sudah mengarahkannya ke skrip(nya).
+    # Daftar tertutup ASING, agar kata asli berakhiran -nya tidak tersentuh.
     ("EJ", KERAS, "kata asing + -nya tanpa tanda hubung",
-     r"\b(?:output|input|file|error|header|request|response|wrapper|default|server|client|browser"
-     r"|plugin|prompt|payload|endpoint|update|upload|download|link|password|username|dashboard"
-     r"|deadline|feedback|website|framework|repository|branch|commit|deploy|bug)(?:nya|mu|ku)\b",
+     r"\b" + ASING + r"(?:nya|mu|ku)\b",
      "Kata asing yang belum diserap + -nya/-mu/-ku memakai tanda hubung (output-nya), "
      "atau pakai padanannya (keluarannya)."),
     ("TB", KERAS, "yang mana / di mana sebagai penghubung",
@@ -392,6 +400,11 @@ RE_PISAH = re.compile(r"—|(?<=\s)–(?=\s)|(?<=\w) -- (?=\w)")
 RE_RENTANG = re.compile(r"(?<=\d)—(?=\d)|(?<=[A-Za-z])—(?=[A-Z])")
 RE_KALIMAT = re.compile(r"(?<=[.!?…])[\"”')\]]*\s+")
 RE_KUTIPAN = re.compile(r"[\"“][^\"”\n]*[\"”]")
+# Kalimat berpola "Yang X adalah Y" di awal kalimat; token di tengah boleh 2.0.0 tapi tidak
+# berakhir tanda baca, agar tidak melompati batas kalimat.
+RE_YANG_ADALAH = re.compile(r"(?:^|[.!?][\"”')\]]*\s+)[*_]*Yang\s+(?:[^\s,;:]*[^\s,;:.!?]\s+){1,6}(?:adalah|ialah)\b")
+# Titik dua sesudah huruf kecil yang disusul huruf kecil; **Label:**, **Label**: dan (…): tidak cocok.
+RE_TITIK_DUA_TENGAH = re.compile(r"(?<=[a-zà-ÿ]): (?=[a-zà-ÿ])")
 RAGAM_FORMAL = ("beku", "resmi", "konsultatif")
 
 
@@ -439,6 +452,30 @@ def _cek_panjang_judul(temuan, judul, no):
     if len(judul.strip()) > 60:
         _tambah(temuan, "L10", TINJAU, "judul lebih dari 60 karakter", f"{len(judul.strip())} karakter",
                 "Sebagai title tag akan terpotong di hasil pencarian; patokan 50 sampai 60.", no, 1)
+
+
+def _tanpa_kutipan(isi):
+    """Kosongkan kutipan langsung dan baris blockquote; kolom tetap sama."""
+    if isi.lstrip().startswith(">"):
+        return " " * len(isi)
+    return RE_KUTIPAN.sub(lambda m: " " * len(m.group()), isi)
+
+
+def _titik_dua_pengumuman(isi):
+    """Posisi titik dua pengumuman: >=3 kata sebelumnya dalam kalimat itu (bukan Label:), di luar
+    kurung dan cetak tebal, lalu klausa >=2 kata yang bukan rincian (a, b, c; a dan b, c; a → b)."""
+    hasil = []
+    for m in RE_TITIK_DUA_TENGAH.finditer(isi):
+        depan = isi[:m.start()]
+        sebelum = re.split(r"[.!?]\s+", depan)[-1]
+        sesudah = re.split(r"[.!?;](?:\s|$)", isi[m.end():])[0]
+        butir = sesudah.split(",")
+        rincian = ("→" in sesudah or len(butir) >= 3 or re.search(r",.*\b(?:dan|atau|serta)\b", sesudah)
+                   or len(butir) == 2 and all(len(x.split()) <= 3 for x in butir))
+        dalam = depan.count("(") > depan.count(")") or depan.count("[") > depan.count("]") or depan.count("**") % 2
+        if len(sebelum.split()) >= 3 and len(sesudah.split()) >= 2 and not rincian and not dalam:
+            hasil.append(m.start())
+    return hasil
 
 
 def _tambah(temuan, kode, tingkat, nama, kutipan, saran, baris=0, kolom=0):
@@ -490,19 +527,26 @@ def periksa(teks, ragam=None, seo=False):
             sudah_cek_panjang = True
             _cek_panjang_judul(temuan, fm[1], fm[0])
     n_pisah_apit = 0
+    yang_adalah, titik_dua = [], []
     for idx, (no, isi) in enumerate(baris):
+        isi_luar = _tanpa_kutipan(isi)
         for kode, tingkat, nama, rx, saran in ATURAN_TERKOMPILASI:
-            for m in rx.finditer(isi):
+            for m in rx.finditer(isi_luar if kode in ("EJ", "TB") else isi):
                 _tambah(temuan, kode, tingkat, nama, m.group(), saran, no, m.start() + 1)
 
-        for m in RE_NONBAKU.finditer(isi):
+        sisa_luar = _buang_markup(isi_luar)
+        yang_adalah += [no] * len(RE_YANG_ADALAH.findall(sisa_luar))
+        if not isi.lstrip().startswith(("#", "|")):
+            titik_dua += [no] * len(_titik_dua_pengumuman(sisa_luar))
+
+        for m in RE_NONBAKU.finditer(isi_luar):
             akar = (m.group(1) or m.group(2)).lower()
             _tambah(temuan, "EJ", KERAS, "kata tidak baku", m.group(),
                     f"Bentuk baku: {NONBAKU[akar]} (cek KBBI bila ragu).", no, m.start() + 1)
-        for m in RE_NONBAKU_UTUH.finditer(isi):
+        for m in RE_NONBAKU_UTUH.finditer(isi_luar):
             _tambah(temuan, "EJ", KERAS, "kata tidak baku", m.group(),
                     f"Bentuk baku: {NONBAKU_UTUH[m.group(1).lower()]}.", no, m.start() + 1)
-        for m in re.finditer(r"(?<![\w@./-])anda\b", isi):
+        for m in re.finditer(r"(?<![\w@./-])anda\b", isi_luar):
             _tambah(temuan, "EJ", KERAS, "Anda tanpa kapital", m.group(),
                     "Anda selalu berhuruf kapital.", no, m.start() + 1)
 
@@ -641,8 +685,17 @@ def periksa(teks, ragam=None, seo=False):
                     "Dramatisasi staccato adalah pengganti slop lama; gabungkan.")
             break
     teks_prosa = "\n".join(prosa)
+    # Bentuk kalimat yang berulang (frasa-terlarang.md §5, §9): dihitung per dokumen, di luar kutipan.
+    for nama, daftar, saran in (
+            ("pola 'Yang X adalah Y' berulang", yang_adalah,
+             "Kalimat terbelah berulang jadi kebiasaan: tulis sebagian langsung (2.0.0 membawa versi API baru)."),
+            ("titik dua pengumuman berulang", titik_dua,
+             "Titik dua yang menyingkap jawaban di tengah kalimat: ganti sebagian dengan kalimat biasa.")):
+        if len(daftar) >= 3:
+            _tambah(temuan, "PG", TINJAU, nama,
+                    f"{len(daftar)} kali, baris " + ", ".join(map(str, sorted(set(daftar)))), saran)
     n_titik_dua = len(re.findall(r"(?<=[a-zà-ÿ]): (?=\S)", teks_prosa))
-    if n_titik_dua >= 3 and n_titik_dua * 60 > n_kata:
+    if len(titik_dua) < 3 and n_titik_dua >= 3 and n_titik_dua * 60 > n_kata:
         _tambah(temuan, "PG", TINJAU, "titik dua bertubi", f"{n_titik_dua} kali dalam {n_kata} kata",
                 "Titik dua pembuka rincian wajar; titik dua 'pengumuman' yang berulang diganti kalimat biasa.")
     n_titik_koma = teks_prosa.count(";")
