@@ -27,7 +27,7 @@ Pola: **[apa yang terjadi, bahasa awam] + [cara memperbaiki] (+ tombol aksi)**. 
 | Validasi email | "Email tidak valid" | "Formatnya belum lengkap. Contoh: nama@domain.com" |
 | Login gagal | "Autentikasi gagal" | "Email atau kata sandi salah. Coba lagi, atau klik 'Lupa kata sandi'." |
 | Koneksi | "Network error occurred" | "Internetmu terputus. Cek koneksi, lalu coba lagi." + [Coba lagi] |
-| Server (5xx) | "Terjadi kesalahan sistem" | "Servernya lagi bermasalah, bukan salahmu. Tunggu sebentar, lalu coba lagi. Masih gagal? Hubungi kami di …" |
+| Server (5xx) | "Terjadi kesalahan sistem" | "Server-nya lagi bermasalah, bukan salahmu. Tunggu sebentar, lalu coba lagi. Masih gagal? Hubungi kami di …" |
 | Stok habis saat checkout | "Item unavailable" | "Yah, ukuran M baru saja habis. Ukuran L masih ada, atau simpan dulu di wishlist?" |
 
 Metafora lokal (gaya Gojek: server sibuk itu "padat merayap") hanya bila persona produk memang bermain, dan cara keluar dari masalah tetap wajib disebut.
