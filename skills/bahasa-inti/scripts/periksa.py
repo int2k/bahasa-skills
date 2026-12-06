@@ -150,7 +150,12 @@ ATURAN = [
      "Hapus; langsung jawab."),
     ("L9", TINJAU, "superlatif butuh bukti",
      r"\b(terbaik|termurah|terlengkap|tercepat|terdepan|terlaris|nomor satu"
-     r"|no\. ?1|satu-satunya|revolusioner|dijamin)\b",
+     r"|no\. ?1|revolusioner)\b"
+     # satu-satunya dan dijamin juga lazim di kalimat teknis atau hukum ("satu-satunya tandanya adalah
+     # warning", "yang dijamin adalah bentuknya", "dijamin oleh LPS"); itu dilewati.
+     r"|\bsatu-satunya (?:aplikasi|produk|platform|layanan|solusi|merek|brand|toko|tempat|pilihan"
+     r"|penyedia|perusahaan|kursus|klinik|agen)\b|\bsatu-satunya [^.!?\n]{0,40}\bdi (?:indonesia|dunia)\b"
+     r"|(?<!yang )\bdijamin\b(?! (?:adalah|oleh|bahwa|hanya|tidak|lewat|melalui|undang-undang|uu|pasal)\b)",
      "Sah hanya dengan bukti yang disebutkan (EPI butir 1.2.2); tanpa itu, ganti fakta."),
     # ---- L10 format dan jejak alat
     ("L10", KERAS, "jejak alat",
@@ -197,6 +202,14 @@ ATURAN = [
     ("EJ", KERAS, "gabungan kata",
      r"\b(terimakasih|tanggungjawab|kerjasama|orangtua|walikota|sosial media)\b",
      "terima kasih, tanggung jawab, kerja sama, orang tua, wali kota, media sosial."),
+    # Daftar tertutup kata Inggris yang belum diserap, agar kata asli berakhiran -nya tidak tersentuh.
+    # script sengaja tidak masuk: NONBAKU sudah mengarahkannya ke skrip(nya).
+    ("EJ", KERAS, "kata asing + -nya tanpa tanda hubung",
+     r"\b(?:output|input|file|error|header|request|response|wrapper|default|server|client|browser"
+     r"|plugin|prompt|payload|endpoint|update|upload|download|link|password|username|dashboard"
+     r"|deadline|feedback|website|framework|repository|branch|commit|deploy|bug)(?:nya|mu|ku)\b",
+     "Kata asing yang belum diserap + -nya/-mu/-ku memakai tanda hubung (output-nya), "
+     "atau pakai padanannya (keluarannya)."),
     ("TB", KERAS, "yang mana / di mana sebagai penghubung",
      r"\byang (di ?)?mana\b",
      "Pakai yang, tempat, saat, sehingga, atau pecah kalimatnya."),
@@ -266,6 +279,20 @@ ATURAN = [
      "Anak kalimat tanpa induk: gabung ke kalimat sebelumnya, atau pakai 'Akibatnya,'."),
     ("TB", KERAS, "sedangkan di awal kalimat", r"(?:^|[.!?]\s+)(?-i:Sedangkan)\b",
      "Konjungsi intrakalimat: gabung dengan koma ('…, sedangkan …') atau pakai 'Sementara itu,'."),
+    # EYD V, Tanda Koma: koma sesudah konjungsi antarkalimat. Yang di bawah hanya bisa berarti
+    # penghubung; Jadi/Karena itu/Contohnya/Akibatnya juga bisa membuka klausa biasa
+    # ("Jadi admin itu melelahkan", "Akibatnya fatal"), jadi TINJAU.
+    ("TB", KERAS, "tanpa koma sesudah penghubung antarkalimat",
+     r"(?:^\s*(?:[-*•>]\s+|\d+[.)]\s+)?|[.!?][\"”')\]]*\s+)"
+     r"(?-i:Oleh karena itu|Oleh sebab itu|Dengan demikian|Maka dari itu|Selain itu"
+     r"|Namun demikian|Namun begitu|Namun(?! demikian\b| begitu\b))"
+     r"\b(?!\s*[,:;.!?…])",
+     "Konjungsi antarkalimat diikuti koma: 'Oleh karena itu, …', 'Namun, …'."),
+    ("TB", TINJAU, "tanpa koma sesudah penghubung antarkalimat",
+     r"(?:^\s*(?:[-*•>]\s+|\d+[.)]\s+)?|[.!?][\"”')\]]*\s+)"
+     r"(?-i:Jadi|Karena itu|Contohnya|Misalnya|Akibatnya)"
+     r"\b(?!\s*[,:;.!?…])",
+     "Bila ini penghubung antarkalimat, beri koma: 'Jadi, …', 'Karena itu, …', 'Contohnya, …'."),
     ("TB", TINJAU, "subjek berkata depan",
      r"(^|[.!?]\s+)(bagi|kepada|dalam|dari|menurut|berdasarkan) [^.,!?\n]{3,60} "
      r"(menunjukkan|menyatakan|menyebutkan|membuktikan|mengatakan|memutuskan|dipersilakan)\b",
@@ -301,7 +328,7 @@ NONBAKU = {
     "nopember": "November", "nomer": "nomor", "obyek": "objek", "faham": "paham", "perduli": "peduli",
     "fikir": "pikir", "propinsi": "provinsi", "rapih": "rapi", "respon": "respons",
     "rejeki": "rezeki", "seksama": "saksama", "syaraf": "saraf", "sekertaris": "sekretaris",
-    "sintesa": "sintesis", "supir": "sopir", "standard": "standar", "subyek": "subjek",
+    "sintesa": "sintesis", "script": "skrip", "supir": "sopir", "standard": "standar", "subyek": "subjek",
     "survey": "survei", "tehnik": "teknik", "terlanjur": "telanjur", "terlentang": "telentang",
     "tentram": "tenteram", "teoritis": "teoretis", "trampil": "terampil", "hutang": "utang",
     "jaman": "zaman", "terpercaya": "tepercaya", "sholat": "salat", "shalat": "salat",

@@ -4,6 +4,21 @@ All notable changes to bahasa-skills are documented here. This project follows [
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-06
+
+Celah pemeriksa yang ditemukan saat bahasa-inti mengulas teks bahasa Indonesia sebuah artikel teknis.
+
+### Added
+
+- `periksa.py`: koma sesudah penghubung antarkalimat di awal kalimat. KERAS untuk *Oleh karena itu, Oleh sebab itu, Dengan demikian, Maka dari itu, Selain itu, Namun (demikian/begitu)*; TINJAU untuk *Jadi, Karena itu, Contohnya, Misalnya, Akibatnya*, yang juga bisa membuka klausa biasa (*Jadi admin itu melelahkan*).
+- `periksa.py`: kata asing yang belum diserap + *-nya/-mu/-ku* tanpa tanda hubung (*outputnya, filemu*), dari daftar tertutup istilah Inggris agar kata asli berakhiran *-nya* tidak tersentuh.
+- *script* → *skrip* di daftar kata baku (`periksa.py` dan `references/kata-baku.md`).
+- `references/ejaan-eyd.md`: contoh tanda hubung untuk kata asing + *-nya*.
+
+### Fixed
+
+- L9 "superlatif butuh bukti" tidak lagi menandai *satu-satunya* dan *dijamin* di kalimat teknis atau hukum (*satu-satunya tandanya adalah …*, *yang dijamin adalah …*, *dijamin oleh LPS*). *satu-satunya* kini hanya ditandai di depan nomina iklan (*aplikasi, produk, platform, …*) atau bersama *di Indonesia/di dunia*; *dijamin* tetap ditandai kecuali sesudah *yang* atau sebelum *adalah, oleh, bahwa, hanya, tidak, lewat, melalui, undang-undang, UU, pasal*.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added

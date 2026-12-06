@@ -89,6 +89,7 @@ Dua hal yang sering tertukar:
 | saraf | syaraf |
 | sekretaris | sekertaris |
 | sintesis | sintesa |
+| skrip | script |
 | sopir | supir |
 | standar | standard |
 | subjek | subyek |
